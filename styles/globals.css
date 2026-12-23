@@ -13,6 +13,24 @@ body {
     Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
 }
 
+/* Mint routes must scroll when the card is taller than the viewport. */
+html.mint-route,
+body.mint-route,
+html:has(.mint-page),
+body:has(.mint-page) {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html.mint-route #__next,
+body.mint-route #__next,
+#__next:has(.mint-page) {
+  height: auto;
+  min-height: 100%;
+}
+
 .container {
   position: relative;
   min-height: 100vh;
@@ -68,18 +86,123 @@ body {
   background-repeat: no-repeat;
 }
 
+.container.mint-page,
 .mint-page {
   min-height: 100vh;
-  overflow-x: hidden;
-  overflow-y: auto;
+  height: auto;
+  overflow: visible;
 }
 
 .mint-page-content {
   position: relative;
   z-index: 1;
   min-height: 100vh;
-  padding: 80px 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 76px 16px 20px;
   overflow-wrap: anywhere;
+}
+
+.mint-card.MuiCard-root {
+  margin: 0 auto;
+  max-width: 320px;
+}
+
+.mint-card-content.MuiCardContent-root {
+  padding: 0;
+}
+
+.mint-card-content.MuiCardContent-root:last-child {
+  padding-bottom: 0;
+}
+
+.mint-logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 8px;
+}
+
+.mint-logo-wrap img {
+  width: min(168px, 58vw);
+  height: auto;
+}
+
+.mint-preview-wrap {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mint-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(210px, 28vh);
+  object-fit: cover;
+  background: #05080c;
+}
+
+.mint-network-warning {
+  margin-top: 10px !important;
+  color: #ffb4b4 !important;
+  font-weight: 600;
+}
+
+.mint-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin-top: 10px;
+  color: rgba(244, 247, 251, 0.92);
+}
+
+.mint-meta .MuiTypography-root {
+  color: rgba(244, 247, 251, 0.92);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.mint-qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.mint-qty-value {
+  min-width: 28px;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+
+.mint-total {
+  margin-top: 6px !important;
+  color: rgba(244, 247, 251, 0.88) !important;
+}
+
+.mint-inline-error {
+  margin-top: 8px !important;
+  font-size: 0.8rem !important;
+}
+
+@media (max-height: 760px) {
+  .mint-page-content {
+    padding: 68px 12px 12px;
+    align-items: flex-start;
+  }
+
+  .mint-preview {
+    max-height: min(168px, 24vh);
+  }
+
+  .mint-logo-wrap img {
+    width: min(148px, 52vw);
+  }
 }
 
 .overlay {
@@ -248,7 +371,13 @@ a {
   }
 
   .mint-page-content {
-    padding: 72px 12px 24px;
+    padding: 68px 12px 16px;
+    align-items: flex-start;
+  }
+
+  .mint-card.MuiCard-root {
+    margin: 0 auto;
+    max-width: min(320px, calc(100vw - 24px));
   }
 
   /* Mobile navigation improvements */
@@ -289,6 +418,11 @@ a {
   .MuiCard-root {
     margin: 10px;
     max-width: calc(100vw - 20px);
+  }
+
+  .mint-card.MuiCard-root {
+    margin: 0 auto;
+    max-width: min(320px, calc(100vw - 24px));
   }
 
   /* Better text sizing for mobile */
