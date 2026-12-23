@@ -73,7 +73,7 @@ body {
 
 /* Homepage: dark and moody until the cursor lights the flashlight */
 .overlay.overlay-home {
-  background: rgba(0, 0, 0, 0.94);
+  background: rgba(0, 0, 0, 0.75);
 }
 
 .overlay.overlay-home.is-lit {
@@ -81,10 +81,10 @@ body {
     circle at var(--x, 50%) var(--y, 50%),
     rgba(0, 0, 0, 0) 0,
     rgba(0, 0, 0, 0) calc(var(--size, 220px) * 0.38),
-    rgba(0, 0, 0, 0.22) calc(var(--size, 220px) * 0.55),
-    rgba(0, 0, 0, 0.55) calc(var(--size, 220px) * 0.74),
-    rgba(0, 0, 0, 0.82) calc(var(--size, 220px) * 0.96),
-    rgba(0, 0, 0, 0.96) calc(var(--size, 220px) * 1.28)
+    rgba(0, 0, 0, 0.18) calc(var(--size, 220px) * 0.55),
+    rgba(0, 0, 0, 0.42) calc(var(--size, 220px) * 0.74),
+    rgba(0, 0, 0, 0.62) calc(var(--size, 220px) * 0.96),
+    rgba(0, 0, 0, 0.75) calc(var(--size, 220px) * 1.28)
   );
 }
 
@@ -199,7 +199,7 @@ a {
   /* Keep the foyer dark and moody on touch/mobile; logo and UI stay above it */
   .overlay.overlay-home {
     display: block;
-    background: rgba(0, 0, 0, 0.94);
+    background: rgba(0, 0, 0, 0.75);
   }
 
   .myfooter {
