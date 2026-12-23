@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import Head from 'next/head';
 import LoadingSkeleton from '../util/LoadingSkeleton';
 
@@ -7,6 +7,17 @@ interface MintPageLayoutProps {
 }
 
 export default function MintPageLayout({ children }: MintPageLayoutProps) {
+  useEffect(() => {
+    const root = document.documentElement;
+    const { body } = document;
+    root.classList.add('mint-route');
+    body.classList.add('mint-route');
+    return () => {
+      root.classList.remove('mint-route');
+      body.classList.remove('mint-route');
+    };
+  }, []);
+
   return (
     <main className="container mint-page">
       <Head>
