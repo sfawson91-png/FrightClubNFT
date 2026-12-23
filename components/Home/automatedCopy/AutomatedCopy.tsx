@@ -195,22 +195,15 @@ const AutomatedCopy: React.FC<{ setSurveyComplete: SetSurveyCompleteFunction }> 
   
   useEffect(() => {
       if (isLastQuestionAnswered && correctAnswers / questions.length >= 0.9) {
-        fetch('https://api.ipify.org?format=json')
-          .then(response => response.json())
-          .then(data => {
-            const ipAddress = data.ip;
-            const userID = id; // use deterministic ID instead of Date.now()
-            const address = account.address || '';
-  
-            if (address) {
-              const userData = { userID, address, ipAddress };
-              saveUserDataToDB(userData); // Call your saveUserDataToDB function here
-            } else {
-              console.error('Address is not defined');
-            }
-          });
+        const userID = id;
+        const address = account.address || '';
+
+        if (address) {
+          const userData = { userID, address, ipAddress: '' };
+          saveUserDataToDB(userData);
+        }
       }
-    }, [isLastQuestionAnswered, correctAnswers, account, saveUserDataToDB]);
+    }, [isLastQuestionAnswered, correctAnswers, account, saveUserDataToDB, id]);
     
     return (
       <CenteredContainer activeStep={activeStep}>

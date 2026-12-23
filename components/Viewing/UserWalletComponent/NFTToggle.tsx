@@ -58,9 +58,9 @@ const NFTComponent = () => {
   const chainId = useChainId();
   const tokenIdStr = currentNFT;
 
-  // Alchemy setup - aligned with mainnet
+  // Alchemy setup - aligned with mainnet. Key comes from env, never hardcoded.
   const alchemy = new Alchemy({
-    apiKey: "ztH6HxLPsi8Bc444sZ3TmXl-OMetnT_o",
+    apiKey: process.env.NEXT_PUBLIC_ALCHEMY_API_KEY,
     network: Network.ETH_MAINNET,
   });
 

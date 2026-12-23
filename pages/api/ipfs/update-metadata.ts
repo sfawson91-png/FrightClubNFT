@@ -1,5 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { uploadMetadataToIPFS, createFrightClubMetadata, pinToIPFS } from '../../../lib/ipfs';
+import { requireAdminSecret } from '../../../lib/adminAuth';
+import { createFrightClubMetadata } from '../../../lib/ipfs';
+import { uploadMetadataToIPFS, pinToIPFS } from '../../../lib/ipfs-server';
 
 interface UpdateMetadataRequest {
   tokenId: number;
@@ -19,17 +21,20 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<UpdateMetadataResponse>
 ) {
+  if (!requireAdminSecret(req, res)) {
+    return;
+  }
+
   if (req.method !== 'POST') {
-    return res.status(405).json({ 
-      success: false, 
-      error: 'Method not allowed' 
+    return res.status(405).json({
+      success: false,
+      error: 'Method not allowed'
     });
   }
 
   try {
     const { tokenId, imageHash, animationHash, attributes }: UpdateMetadataRequest = req.body;
 
-    // Validate required fields
     if (!tokenId || !imageHash) {
       return res.status(400).json({
         success: false,
@@ -37,7 +42,6 @@ export default async function handler(
       });
     }
 
-    // Create metadata object
     const metadata = createFrightClubMetadata(
       tokenId,
       imageHash,
@@ -45,10 +49,7 @@ export default async function handler(
       attributes
     );
 
-    // Upload metadata to IPFS
     const metadataHash = await uploadMetadataToIPFS(metadata);
-    
-    // Pin the metadata to ensure it stays available
     await pinToIPFS(metadataHash);
 
     const metadataUrl = `https://ipfs.io/ipfs/${metadataHash}`;
@@ -60,15 +61,12 @@ export default async function handler(
       metadataHash,
       metadataUrl
     });
-
   } catch (error) {
     console.error('Error updating metadata:', error);
-    
+
     return res.status(500).json({
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error occurred'
     });
   }
 }
-
-

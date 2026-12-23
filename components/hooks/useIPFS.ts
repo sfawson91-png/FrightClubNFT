@@ -1,5 +1,4 @@
 import { useState, useCallback } from 'react';
-import { uploadImageToIPFS, uploadMetadataToIPFS, getIPFSUrl } from '../../lib/ipfs';
 import { NFTMetadata } from '../../lib/ipfs';
 
 interface IPFSUploadResult {
@@ -24,84 +23,46 @@ export const useIPFS = (): UseIPFSReturn => {
     setError(null);
   }, []);
 
-  const uploadImage = useCallback(async (file: File | Blob): Promise<IPFSUploadResult> => {
+  const rejectPublicWrite = useCallback(async (): Promise<IPFSUploadResult> => {
+    const errorMessage = 'IPFS writes are restricted to authenticated server requests';
+    setError(errorMessage);
+    throw new Error(errorMessage);
+  }, []);
+
+  const uploadImage = useCallback(async (_file: File | Blob): Promise<IPFSUploadResult> => {
     setIsUploading(true);
     setError(null);
-
     try {
-      const hash = await uploadImageToIPFS(file);
-      const url = getIPFSUrl(hash);
-      
-      return { hash, url };
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to upload image';
-      setError(errorMessage);
-      throw new Error(errorMessage);
+      return await rejectPublicWrite();
     } finally {
       setIsUploading(false);
     }
-  }, []);
+  }, [rejectPublicWrite]);
 
-  const uploadMetadata = useCallback(async (metadata: NFTMetadata): Promise<IPFSUploadResult> => {
+  const uploadMetadata = useCallback(async (_metadata: NFTMetadata): Promise<IPFSUploadResult> => {
     setIsUploading(true);
     setError(null);
-
     try {
-      const hash = await uploadMetadataToIPFS(metadata);
-      const url = getIPFSUrl(hash);
-      
-      return { hash, url };
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to upload metadata';
-      setError(errorMessage);
-      throw new Error(errorMessage);
+      return await rejectPublicWrite();
     } finally {
       setIsUploading(false);
     }
-  }, []);
+  }, [rejectPublicWrite]);
 
   const updateNFTMetadata = useCallback(async (
-    tokenId: number, 
-    imageHash: string, 
-    animationHash?: string, 
-    attributes?: Array<{ trait_type: string; value: string | number }>
+    _tokenId: number,
+    _imageHash: string,
+    _animationHash?: string,
+    _attributes?: Array<{ trait_type: string; value: string | number }>
   ): Promise<IPFSUploadResult> => {
     setIsUploading(true);
     setError(null);
-
     try {
-      const response = await fetch('/api/ipfs/update-metadata', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          tokenId,
-          imageHash,
-          animationHash,
-          attributes,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to update metadata');
-      }
-
-      const result = await response.json();
-      
-      return {
-        hash: result.metadataHash,
-        url: result.metadataUrl,
-      };
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to update NFT metadata';
-      setError(errorMessage);
-      throw new Error(errorMessage);
+      return await rejectPublicWrite();
     } finally {
       setIsUploading(false);
     }
-  }, []);
+  }, [rejectPublicWrite]);
 
   return {
     uploadImage,
@@ -112,5 +73,3 @@ export const useIPFS = (): UseIPFSReturn => {
     clearError,
   };
 };
-
-

@@ -2,26 +2,32 @@
 
 ## Environment Variables
 
-Create a `.env.local` file in your project root with the following variables:
+Create a `.env.local` file in your project root with the following variables.
+
+Server-only secrets must **never** use the `NEXT_PUBLIC_` prefix. Next.js inlines `NEXT_PUBLIC_*` values into client JavaScript.
 
 ```bash
-# Database
-NEXT_PUBLIC_POSTGRES_PRISMA_URL="your_postgres_url"
-NEXT_PUBLIC_POSTGRES_URL_NON_POOLING="your_postgres_direct_url"
+# Database (server-only)
+POSTGRES_PRISMA_URL="your_postgres_url"
+POSTGRES_URL_NON_POOLING="your_postgres_direct_url"
 
-# Wallet Connect
+# Wallet Connect (public client config)
 NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID="your_walletconnect_project_id"
 
-# Vercel Blob Storage
-NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN="your_vercel_blob_token"
+# Vercel Blob Storage (server-only)
+BLOB_READ_WRITE_TOKEN="your_vercel_blob_token"
 
 # IPFS Configuration
+# Gateway URLs are public. API credentials are server-only.
 NEXT_PUBLIC_IPFS_GATEWAY="https://ipfs.io/ipfs/"
-NEXT_PUBLIC_IPFS_API_URL="https://ipfs.infura.io:5001"
-NEXT_PUBLIC_IPFS_AUTH_HEADER="Basic your_base64_encoded_credentials"
+IPFS_API_URL="https://ipfs.infura.io:5001"
+IPFS_AUTH_HEADER="Basic your_base64_encoded_credentials"
 
-# Alchemy API
+# Alchemy API (restrict this key by domain in the Alchemy dashboard)
 NEXT_PUBLIC_ALCHEMY_API_KEY="your_alchemy_api_key"
+
+# Admin API secret (server-only). Required for metadata, user-data, and blob write routes.
+ADMIN_API_SECRET="your_long_random_admin_secret"
 
 # NextAuth
 NEXTAUTH_URL="http://localhost:3000"
@@ -31,25 +37,27 @@ NEXTAUTH_SECRET="your_nextauth_secret"
 MONGODB_URI="your_mongodb_uri"
 ```
 
+If this project previously used `NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN`, `NEXT_PUBLIC_POSTGRES_PRISMA_URL`, `NEXT_PUBLIC_POSTGRES_URL_NON_POOLING`, or `NEXT_PUBLIC_IPFS_AUTH_HEADER`, rename those variables in Vercel and rotate any values that were exposed to the browser.
+
 ## IPFS Setup
 
 ### Option 1: Infura IPFS
 1. Sign up for Infura account
 2. Create a new IPFS project
 3. Get your project ID and secret
-4. Set `NEXT_PUBLIC_IPFS_API_URL` to `https://ipfs.infura.io:5001`
-5. Set `NEXT_PUBLIC_IPFS_AUTH_HEADER` to `Basic ${base64(projectId:secret)}`
+4. Set `IPFS_API_URL` to `https://ipfs.infura.io:5001`
+5. Set `IPFS_AUTH_HEADER` to `Basic ${base64(projectId:secret)}`
 
 ### Option 2: Pinata
 1. Sign up for Pinata account
 2. Get your API key and secret
-3. Set `NEXT_PUBLIC_IPFS_API_URL` to `https://api.pinata.cloud`
-4. Update the IPFS client configuration in `lib/ipfs.ts`
+3. Set `IPFS_API_URL` to `https://api.pinata.cloud`
+4. Update the IPFS client configuration in `lib/ipfs-server.ts`
 
 ### Option 3: Local IPFS Node
 1. Install IPFS locally
 2. Start IPFS daemon
-3. Set `NEXT_PUBLIC_IPFS_API_URL` to `http://localhost:5001`
+3. Set `IPFS_API_URL` to `http://localhost:5001`
 
 ## Smart Contract Integration
 
@@ -62,19 +70,23 @@ The website is configured to work with your existing FrightClub smart contract:
 
 ## Art Generation Integration
 
-When your art generation completes:
+The public `/ArtGeneration` page is offline. Unauthenticated requests to metadata and user-data APIs are rejected.
 
-1. **Update IPFS Metadata**: Use the `/api/ipfs/update-metadata` endpoint
-2. **Access Art Generation Manager**: Visit `/ArtGeneration` page
-3. **Monitor Progress**: Real-time updates on generation status
+Admin requests must send the server-side `ADMIN_API_SECRET` as either:
+
+- `Authorization: Bearer <ADMIN_API_SECRET>`
+- `x-admin-secret: <ADMIN_API_SECRET>`
 
 ### API Usage
 
 ```javascript
-// Update metadata when art generation completes
+// Update metadata when art generation completes (admin only)
 const response = await fetch('/api/ipfs/update-metadata', {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+  headers: {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${process.env.ADMIN_API_SECRET}`,
+  },
   body: JSON.stringify({
     tokenId: 123,
     imageHash: 'QmYourImageHash',
@@ -87,12 +99,21 @@ const response = await fetch('/api/ipfs/update-metadata', {
 });
 ```
 
+Protected routes:
+
+- `/api/ipfs/update-metadata`
+- `/api/postUserData`
+- `/api/getUserData`
+- `/api/saveUserData`
+- `/api/address/upload/route`
+
 ## Deployment
 
 ### Vercel (Recommended)
 1. Connect your GitHub repository to Vercel
 2. Set environment variables in Vercel dashboard
-3. Deploy automatically on push to main branch
+3. Rotate the previously committed Vercel Blob read/write token
+4. Deploy automatically on push to main branch
 
 ### Other Platforms
 1. Build the project: `npm run build`
@@ -129,5 +150,3 @@ For technical support or questions:
 - Email: saulweiloveman@gmail.com
 - Twitter: @FrightClub_NFT
 - Developer: @saul_loveman (FOAM Softwares)
-
-
