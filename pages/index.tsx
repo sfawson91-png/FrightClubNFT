@@ -39,6 +39,15 @@ const Home: NextPage = () => {
       lightOverlay(x, y);
     },
     onClick: (event) => {
+      const nativeEvent = event.event as PointerEvent | MouseEvent | TouchEvent;
+      const pointerType =
+        nativeEvent && 'pointerType' in nativeEvent
+          ? (nativeEvent as PointerEvent).pointerType
+          : undefined;
+      // Touch taps should move the beam, not enlarge it.
+      if (pointerType === 'touch' || window.innerWidth <= MOBILE_MAX_WIDTH) {
+        return;
+      }
       if (event.event.target instanceof HTMLElement) {
         if (!event.event.target.closest('a, button')) {
           if (clickCount === 3) {
