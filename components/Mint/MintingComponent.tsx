@@ -43,7 +43,7 @@ const StyledCard = styled(Card)({
     textAlign: "center",
     borderRadius: 25,
     marginTop: "50px", 
-    backgroundColor: "rgba(255, 255, 255, 0.4)",
+    backgroundColor: "rgba(255, 255, 255, 0.86)",
     boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.3)",
   });
   

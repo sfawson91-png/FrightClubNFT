@@ -56,7 +56,32 @@ body {
   right: 15px;
 }
 
-/* Removed conflicting background-image-y and background-image-z classes */
+/* Frankenstein's laboratory background for the Mint routes */
+.background-image-y {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #000;
+  background-image: url('/LAB1.png');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.mint-page {
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.mint-page-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 80px 16px 32px;
+  overflow-wrap: anywhere;
+}
+
 .overlay {
   position: absolute;
   inset: 0;
@@ -210,12 +235,20 @@ a {
 
   /* Frame the foyer so the staircase stays centered on phones */
   .background-image,
-  .background-image-x,
-  .background-image-y,
-  .background-image-z {
+  .background-image-x {
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center 58%;
+  }
+
+  .background-image-y {
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
+  }
+
+  .mint-page-content {
+    padding: 72px 12px 24px;
   }
 
   /* Mobile navigation improvements */
