@@ -13,13 +13,19 @@ const Home: NextPage = () => {
   const overlayRef = useRef<HTMLDivElement | null>(null);
 
   const bind = useGesture({
-    onMove: ({ xy: [x, y] }) => {
+    onMove: ({ xy: [x, y], event }) => {
       const overlay = overlayRef.current;
-      if (overlay) {
-        overlay.style.setProperty('--x', `${x}px`);
-        overlay.style.setProperty('--y', `${y}px`);
-        overlay.style.setProperty('--size', `${flashlightSize}px`);
-      }
+      if (!overlay) return;
+
+      const pointerType =
+        event && 'pointerType' in event ? (event as PointerEvent).pointerType : 'mouse';
+      // Keep touch/mobile in the dark default state; flashlight follows a mouse/pen.
+      if (pointerType === 'touch') return;
+
+      overlay.style.setProperty('--x', `${x}px`);
+      overlay.style.setProperty('--y', `${y}px`);
+      overlay.style.setProperty('--size', `${flashlightSize}px`);
+      overlay.classList.add('is-lit');
     },
     onClick: (event) => {
       if (event.event.target instanceof HTMLElement) {
@@ -35,6 +41,10 @@ const Home: NextPage = () => {
       }
     },
   });
+
+  useEffect(() => {
+    overlayRef.current?.style.setProperty('--size', `${flashlightSize}px`);
+  }, [flashlightSize]);
 
   useEffect(() => {
     const onOrient = (e: DeviceOrientationEvent) => {
@@ -61,7 +71,7 @@ const Home: NextPage = () => {
       </Head>
 
       <div className={`background-image-x ${isConnected ? 'loggedin' : 'loggedout'}`} />
-      <div className="overlay" ref={overlayRef} />
+      <div className="overlay overlay-home" ref={overlayRef} />
 
       <Image src="/logo.svg" alt="Logo" width={500} height={200} className="logo" priority />
 
