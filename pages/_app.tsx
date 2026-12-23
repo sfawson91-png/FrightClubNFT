@@ -16,7 +16,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { wagmiConfig } from '@/lib/wagmi';
 import RainbowKitPortal from '@/components/Wallet/RainbowKitPortal';
 import AppMenu from '@/components/Header/Header';
-import WalletSlot from '@/components/Wallet/WalletSlot';
 
 const clientEmotionCache = createCache({ key: 'css', prepend: true });
 const theme = createTheme();
@@ -45,7 +44,6 @@ export default function MyApp({ Component, pageProps, emotionCache = clientEmoti
               <RainbowKitPortal>
                 {/* Everything below is under RainbowKitProvider context */}
                 <AppMenu />
-                <WalletSlot />
                 <Component {...pageProps} />
               </RainbowKitPortal>
             </QueryClientProvider>

@@ -8,6 +8,7 @@ body {
   padding: 0;
   margin: 0;
   overflow: hidden;
+  background: #000;
   font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
     Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
 }
@@ -20,19 +21,20 @@ body {
 
 
 
-.background-image {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: #000 url('/kitchen.png') center/cover no-repeat;
-}
-
-/* restore -x variant used by pages/index.tsx */
+.background-image,
 .background-image-x {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: url('/kitchen.png') center center / cover no-repeat fixed;
+  background-color: #000;
+  background-image: url('/foyer-hero-bg.jpg');
+  background-image: image-set(
+    url('/foyer-hero-bg.webp') type('image/webp'),
+    url('/foyer-hero-bg.jpg') type('image/jpeg')
+  );
+  background-position: center 43%;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 /* This will center content vertically and horizontally */
@@ -54,15 +56,6 @@ body {
   right: 15px;
 }
 
-/* restore -x variant used by pages/index.tsx */
-.background-image-x {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: #000 url('/kitchen.png') center/cover no-repeat;
-}
-
-
 /* Removed conflicting background-image-y and background-image-z classes */
 .overlay {
   position: absolute;
@@ -73,8 +66,8 @@ body {
     circle at var(--x, 50%) var(--y, 50%),
     rgba(255,255,255,0) 0,
     rgba(255,255,255,0) calc(var(--size, 220px) * 0.65),
-    rgba(0,0,0,0.55) calc(var(--size, 220px) * 0.65 + 40px),
-    rgba(0,0,0,0.85) calc(var(--size, 220px) * 0.65 + 140px)
+    rgba(0,0,0,0.18) calc(var(--size, 220px) * 0.65 + 40px),
+    rgba(0,0,0,0.38) calc(var(--size, 220px) * 0.65 + 140px)
   );
 }
 
@@ -96,33 +89,31 @@ body {
 }
 .logo,
 .myfooter {
-  position: relative;
   z-index: 2;
 }
 
 .logo {
-  top: 10px;
+  position: absolute;
+  top: 9%;
   left: 50%;
   transform: translateX(-50%);
-  width: 50%;
-  max-width: 400px;
+  width: 28%;
+  max-width: 250px;
   min-width: 150px;
+  height: auto;
 }
 
 .myfooter {
   display: flex;
-  justify-content: space-between; /* Horizontally centers the items */
-  align-items: center;      /* Vertically centers the items */
-  padding: 10px;            /* Adds some padding around the content */
-  width: 100%;              /* Ensures the footer spans the full width of the viewport */ 
+  justify-content: center;
+  align-items: center;
+  padding: 10px 16px 18px;
+  width: 100%;
   position: fixed;
-  flex-wrap: wrap;
-  flex: auto;
-  left: 30%;
-  bottom: 1%;
-
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 3;
-  
 }
 
 .myfooter > * {
@@ -190,20 +181,17 @@ a {
   .myfooter {
     left: 0;
     bottom: 0;
-    padding: 10px;
-    flex-direction: column;
-    gap: 10px;
+    padding: 12px 16px 20px;
   }
 
-  /* Enhanced background images for mobile */
+  /* Frame the foyer so the staircase stays centered on phones */
   .background-image,
   .background-image-x,
   .background-image-y,
   .background-image-z {
     background-size: cover;
     background-repeat: no-repeat;
-    background-position: center center;
-    background-attachment: fixed;
+    background-position: center 58%;
   }
 
   /* Mobile navigation improvements */
@@ -227,9 +215,10 @@ a {
 
   /* Mobile logo adjustments */
   .logo {
-    width: 80%;
-    max-width: 300px;
-    min-width: 200px;
+    top: 11%;
+    width: 72%;
+    max-width: 280px;
+    min-width: 180px;
     height: auto;
   }
 
@@ -262,14 +251,15 @@ a {
 
 /* Tablet optimizations */
 @media (max-width: 1024px) and (min-width: 769px) {
-  .logo {
-    width: 60%;
-    max-width: 400px;
+  .background-image,
+  .background-image-x {
+    background-position: center 48%;
   }
 
-  .myfooter {
-    left: 20%;
-    bottom: 1%;
+  .logo {
+    top: 9%;
+    width: 36%;
+    max-width: 260px;
   }
 }
 
@@ -280,14 +270,8 @@ a {
   }
 
   .logo {
-    width: 90%;
-    max-width: 250px;
-  }
-
-  /* Stack footer items vertically on very small screens */
-  .myfooter {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+    top: 10%;
+    width: 78%;
+    max-width: 240px;
   }
 }
