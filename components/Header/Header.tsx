@@ -23,7 +23,16 @@ export default function AppMenu() {
 
   return (
     <Box sx={{ flexGrow: 1, zIndex: 1500 }}>
-      <AppBar position="fixed" sx={{ bgcolor: 'transparent', boxShadow: 'none' }}>
+      <AppBar
+        position="fixed"
+        elevation={0}
+        sx={{
+          bgcolor: 'transparent',
+          backgroundImage: 'none',
+          boxShadow: 'none',
+          color: '#fff',
+        }}
+      >
         <Toolbar>
           <IconButton
             aria-describedby={id}
@@ -32,9 +41,13 @@ export default function AppMenu() {
             edge="start"
             size="large"
             color="inherit"
-            sx={{ mr: 2 }}
+            sx={{
+              mr: 2,
+              color: '#fff',
+              filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.85))',
+            }}
           >
-            <MenuIcon />
+            <MenuIcon sx={{ fontSize: 32 }} />
           </IconButton>
 
           <Typography variant="h6" sx={{ flexGrow: 1 }} />

@@ -1,78 +1,74 @@
 import React from 'react';
-import { Container, Typography, IconButton, Link } from '@mui/material';
 import { styled } from '@mui/system';
-import { Facebook, Instagram, Twitter } from '@mui/icons-material';
 
-const FooterContainer = styled(Container)(({ theme }) => ({
-  backgroundColor: '#0000000',
+const FooterContainer = styled('footer')({
   color: '#fff',
-  position: 'fixed',
-  bottom: 40,
-  left: 0, // Ensure it starts from the leftmost part of the screen
   width: '100%',
   display: 'flex',
-  justifyContent: 'center', // Center children horizontally
+  justifyContent: 'center',
   alignItems: 'center',
-  flexDirection: 'row',
-  boxSizing: 'border-box', // Include padding in width calculations
-  [theme.breakpoints.down('sm')]: {
-    flexDirection: 'column',
-  },
-}));
-
-const ContentWrapper = styled('div')({
-  display: 'flex',
-  justifyContent: 'space-around',
-  alignItems: 'center',
-  width: '100%', // Make sure the wrapper takes the full width
-  maxWidth: '1200px', // Set a reasonable max width for the content
-  boxSizing: 'border-box', // Include padding in width calculations
+  boxSizing: 'border-box',
 });
 
-const ContactInfo = styled(Typography)(({ theme }) => ({
-  textAlign: 'center',
-  [theme.breakpoints.down('sm')]: {
-    marginBottom: '10px',
-  },
-}));
-
-const SocialIcons = styled('div')({
+const SocialLinks = styled('div')({
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
+  justifyContent: 'center',
+  gap: '18px',
 });
 
-const LegalLinks = styled('div')({
-  display: 'flex',
-  flexDirection: 'column',
+const SocialLink = styled('a')({
+  display: 'inline-flex',
   alignItems: 'center',
+  justifyContent: 'center',
+  color: '#fff',
+  textDecoration: 'none',
+  opacity: 0.92,
+  transition: 'opacity 0.15s ease, transform 0.15s ease',
+  '&:hover, &:focus-visible': {
+    opacity: 1,
+    transform: 'translateY(-1px)',
+  },
 });
+
+const XIcon = () => (
+  <svg
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      fill="currentColor"
+      d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"
+    />
+  </svg>
+);
 
 const Footer = () => {
   return (
     <FooterContainer>
-      <ContentWrapper>
-      <ContactInfo variant="body2">
-        support/contact: <br /> saulweiloveman@gmail.com <br /> 
-      </ContactInfo>
-      <SocialIcons>
-        <IconButton color="inherit" aria-label="Twitter" href="https://www.twitter.com/FrightClub_NFT">
-          <Twitter />
-        </IconButton>
-      </SocialIcons>
-      <LegalLinks>
-        <Link href='https://twitter.com/saul_loveman' underline="none">
-         MADE BY:
-        </Link>
-        <Link  underline="none" href="https://twitter.com/saulloveman">
-          FOAM Softwares
-        </Link>
-     
-        <Link href="/user-agreement" underline="none">
-      
-        </Link>
-      </LegalLinks>
-      </ContentWrapper>
+      <SocialLinks>
+        <SocialLink
+          href="https://x.com/FrightClub_NFT"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Fright Club on X"
+        >
+          <XIcon />
+        </SocialLink>
+        <SocialLink
+          href="https://opensea.io/collection/fright-club"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Fright Club on OpenSea"
+          style={{ fontSize: 14, letterSpacing: '0.06em', fontWeight: 600 }}
+        >
+          OpenSea
+        </SocialLink>
+      </SocialLinks>
     </FooterContainer>
   );
 };
