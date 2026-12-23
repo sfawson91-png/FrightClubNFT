@@ -80,7 +80,11 @@ body.mint-route #__next,
   inset: 0;
   z-index: 0;
   background-color: #000;
-  background-image: url('/LAB1.png');
+  background-image: url('/frankenstein-lab-bg.jpg');
+  background-image: image-set(
+    url('/frankenstein-lab-bg.webp') type('image/webp'),
+    url('/frankenstein-lab-bg.jpg') type('image/jpeg')
+  );
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -140,8 +144,7 @@ body.mint-route #__next,
   display: block;
   width: 100%;
   height: auto;
-  max-height: min(210px, 28vh);
-  object-fit: cover;
+  object-fit: contain;
   background: #05080c;
 }
 
@@ -197,7 +200,8 @@ body.mint-route #__next,
   }
 
   .mint-preview {
-    max-height: min(168px, 24vh);
+    max-height: min(168px, 28vh);
+    object-fit: contain;
   }
 
   .mint-logo-wrap img {

@@ -36,8 +36,8 @@ const StyledCard = styled(Card)({
   padding: "14px 16px 16px",
   textAlign: "center",
   borderRadius: 22,
-  backgroundColor: "rgba(8, 14, 22, 0.46)",
-  backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(8,14,22,0.18) 100%)",
+  backgroundColor: "rgba(8, 14, 22, 0.36)",
+  backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(8,14,22,0.16) 100%)",
   border: "1px solid rgba(255, 255, 255, 0.22)",
   boxShadow: "0 18px 48px rgba(0, 0, 0, 0.42)",
   backdropFilter: "blur(18px) saturate(140%)",
@@ -78,24 +78,28 @@ const MintNFTComponent = () => {
     address: CONTRACT_ADDRESS,
     abi: FCABI,
     functionName: "maxMintAmountPerTx",
+    chainId: mainnet.id,
   });
 
   const { data: totalSupplyData } = useReadContract({
     address: CONTRACT_ADDRESS,
     abi: FCABI,
     functionName: "totalSupply",
+    chainId: mainnet.id,
   });
 
   const { data: maxSupplyData } = useReadContract({
     address: CONTRACT_ADDRESS,
     abi: FCABI,
     functionName: "maxSupply",
+    chainId: mainnet.id,
   });
 
   const { data: costData } = useReadContract({
     address: CONTRACT_ADDRESS,
     abi: FCABI,
     functionName: "cost",
+    chainId: mainnet.id,
   });
 
   const { data: walletBalance } = useReadContract({
@@ -103,6 +107,7 @@ const MintNFTComponent = () => {
     abi: FCABI,
     functionName: "balanceOf",
     args: address ? [address] : undefined,
+    chainId: mainnet.id,
     query: {
       enabled: !!address,
     },
@@ -112,6 +117,7 @@ const MintNFTComponent = () => {
     address: CONTRACT_ADDRESS,
     abi: FCABI,
     functionName: "paused",
+    chainId: mainnet.id,
   });
 
   const maxMintPerTx = Number(maxMintAmountPerTxData ?? DEFAULT_MAX_MINT_PER_TX) || DEFAULT_MAX_MINT_PER_TX;
@@ -123,6 +129,7 @@ const MintNFTComponent = () => {
     abi: FCABI,
     functionName: 'mint',
     args: [BigInt(_mintAmount)],
+    chainId: mainnet.id,
     ...(totalWei > BigInt(0) ? { value: totalWei } : {}),
   });
 
