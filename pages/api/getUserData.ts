@@ -1,9 +1,14 @@
 import { PrismaClient } from '@prisma/client'
 import type { NextApiRequest, NextApiResponse } from 'next'
+import { requireAdminSecret } from '../../lib/adminAuth'
 
 const prisma = new PrismaClient()
 
 export default async function getUserData(req: NextApiRequest, res: NextApiResponse) {
+  if (!requireAdminSecret(req, res)) {
+    return
+  }
+
   const { id, userID, address, ipAddress } = req.query
 
   if (req.method === 'GET') {

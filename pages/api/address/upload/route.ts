@@ -1,7 +1,12 @@
 import { put } from '@vercel/blob';
 import { NextApiRequest, NextApiResponse } from 'next';
+import { requireAdminSecret } from '../../../../lib/adminAuth';
 
 const handler = async (request: NextApiRequest, response: NextApiResponse) => {
+  if (!requireAdminSecret(request, response)) {
+    return;
+  }
+
   if (request.method !== 'POST') {
     response.status(405).send('Method Not Allowed');
     return;
@@ -11,14 +16,14 @@ const handler = async (request: NextApiRequest, response: NextApiResponse) => {
   try {
     body = request.body;
   } catch (error: unknown) {
-    if (error instanceof Error) {  // type guard
+    if (error instanceof Error) {
         console.error('Error uploading data:', error.message);
         response.status(500).send(`Internal Server Error: ${error.message}`);
     } else {
-        // handle non-Error objects or re-throw
         response.status(500).send('Internal Server Error');
     }
-}
+    return;
+  }
   const { filename, ...userData } = body;
 
   if (!filename) {
@@ -30,13 +35,13 @@ const handler = async (request: NextApiRequest, response: NextApiResponse) => {
     const blob = await put(filename, JSON.stringify(userData), {
       access: 'public',
       contentType: 'application/json',
-      token: process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN,  // <-- Add this line
+      token: process.env.BLOB_READ_WRITE_TOKEN,
     });
     response.status(200).json(blob);
 } catch (error: unknown) {
     if (error instanceof Error) {
         console.error('Error uploading data:', error.message);
-        response.status(500).send(`Internal Server Error: ${error.message}`);
+        response.status(500).send('Internal Server Error');
     } else {
         response.status(500).send('Internal Server Error');
     }
