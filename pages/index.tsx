@@ -6,32 +6,43 @@ import { useGesture } from 'react-use-gesture';
 import Footer from '../components/Footer';
 import { useAccount } from 'wagmi';
 
+const DESKTOP_FLASHLIGHT_SIZE = 220;
+const MOBILE_FLASHLIGHT_SIZE = 170;
+const MOBILE_MAX_WIDTH = 768;
+
+const getDefaultFlashlightSize = () => {
+  if (typeof window === 'undefined') return DESKTOP_FLASHLIGHT_SIZE;
+  return window.innerWidth <= MOBILE_MAX_WIDTH
+    ? MOBILE_FLASHLIGHT_SIZE
+    : DESKTOP_FLASHLIGHT_SIZE;
+};
+
 const Home: NextPage = () => {
   const { isConnected } = useAccount();
-  const [flashlightSize, setFlashlightSize] = useState<number>(220);
+  const [flashlightSize, setFlashlightSize] = useState<number>(DESKTOP_FLASHLIGHT_SIZE);
   const [clickCount, setClickCount] = useState<number>(0);
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const flashlightSizeRef = useRef(flashlightSize);
+  flashlightSizeRef.current = flashlightSize;
+
+  const lightOverlay = (x: number, y: number) => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+    overlay.style.setProperty('--x', `${x}px`);
+    overlay.style.setProperty('--y', `${y}px`);
+    overlay.style.setProperty('--size', `${flashlightSizeRef.current}px`);
+    overlay.classList.add('is-lit');
+  };
 
   const bind = useGesture({
-    onMove: ({ xy: [x, y], event }) => {
-      const overlay = overlayRef.current;
-      if (!overlay) return;
-
-      const pointerType =
-        event && 'pointerType' in event ? (event as PointerEvent).pointerType : 'mouse';
-      // Keep touch/mobile in the dark default state; flashlight follows a mouse/pen.
-      if (pointerType === 'touch') return;
-
-      overlay.style.setProperty('--x', `${x}px`);
-      overlay.style.setProperty('--y', `${y}px`);
-      overlay.style.setProperty('--size', `${flashlightSize}px`);
-      overlay.classList.add('is-lit');
+    onMove: ({ xy: [x, y] }) => {
+      lightOverlay(x, y);
     },
     onClick: (event) => {
       if (event.event.target instanceof HTMLElement) {
         if (!event.event.target.closest('a, button')) {
           if (clickCount === 3) {
-            setFlashlightSize(220);
+            setFlashlightSize(getDefaultFlashlightSize());
             setClickCount(0);
           } else {
             setFlashlightSize((p) => p * 1.5);
@@ -43,8 +54,27 @@ const Home: NextPage = () => {
   });
 
   useEffect(() => {
+    setFlashlightSize(getDefaultFlashlightSize());
+  }, []);
+
+  useEffect(() => {
     overlayRef.current?.style.setProperty('--size', `${flashlightSize}px`);
   }, [flashlightSize]);
+
+  useEffect(() => {
+    const lightFromTouch = (event: TouchEvent) => {
+      const touch = event.touches[0] ?? event.changedTouches[0];
+      if (!touch) return;
+      lightOverlay(touch.clientX, touch.clientY);
+    };
+
+    window.addEventListener('touchstart', lightFromTouch, { passive: true });
+    window.addEventListener('touchmove', lightFromTouch, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', lightFromTouch);
+      window.removeEventListener('touchmove', lightFromTouch);
+    };
+  }, []);
 
   useEffect(() => {
     const onOrient = (e: DeviceOrientationEvent) => {

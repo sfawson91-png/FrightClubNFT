@@ -223,8 +223,9 @@ body.mint-route #__next,
   );
 }
 
-/* Homepage: dark and moody until the cursor lights the flashlight */
+/* Homepage: dark and moody until the cursor or finger lights the flashlight */
 .overlay.overlay-home {
+  pointer-events: none;
   background: rgba(0, 0, 0, 0.75);
 }
 
@@ -348,10 +349,23 @@ a {
     display: none; /* Hide the overlay for phones */
   }
 
-  /* Keep the foyer dark and moody on touch/mobile; logo and UI stay above it */
+  /* Keep the foyer overlay visible on phones; touch lights the flashlight */
   .overlay.overlay-home {
     display: block;
-    background: rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+    --size: 170px;
+  }
+
+  .overlay.overlay-home.is-lit {
+    background: radial-gradient(
+      circle at var(--x, 50%) var(--y, 50%),
+      rgba(0, 0, 0, 0) 0,
+      rgba(0, 0, 0, 0) calc(var(--size, 170px) * 0.38),
+      rgba(0, 0, 0, 0.18) calc(var(--size, 170px) * 0.55),
+      rgba(0, 0, 0, 0.42) calc(var(--size, 170px) * 0.74),
+      rgba(0, 0, 0, 0.62) calc(var(--size, 170px) * 0.96),
+      rgba(0, 0, 0, 0.75) calc(var(--size, 170px) * 1.28)
+    );
   }
 
   .myfooter {
