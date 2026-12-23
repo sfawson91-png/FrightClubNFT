@@ -1,11 +1,10 @@
 import MintingComponent from '../components/Mint/MintingComponent';
-import { Suspense } from 'react';
-import LoadingSkeleton from '../components/util/LoadingSkeleton';
+import MintPageLayout from '../components/Mint/MintPageLayout';
 
 export default function Mint() {
   return (
-    <Suspense fallback={<LoadingSkeleton height={400} />}>
+    <MintPageLayout>
       <MintingComponent />
-    </Suspense>
+    </MintPageLayout>
   );
 }
