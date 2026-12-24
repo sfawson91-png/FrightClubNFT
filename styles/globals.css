@@ -279,7 +279,15 @@ body.face-state-route #__next,
   gap: 8px;
 }
 
+html.face-state-route .MuiAppBar-root,
+body.face-state-route .MuiAppBar-root {
+  background: rgba(0, 0, 0, 0.58) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
 .face-state-media {
+  position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
   background: #05080c;
@@ -299,6 +307,12 @@ body.face-state-route #__next,
   padding: 16px;
   text-align: center;
   color: rgba(244, 247, 251, 0.78);
+}
+
+.face-state-media-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 12, 0.72);
 }
 
 .face-state-badge {

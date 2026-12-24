@@ -1,9 +1,13 @@
-const DEFAULT_GATEWAYS = [
-  'https://gateway.pinata.cloud/ipfs/',
+const FETCH_GATEWAYS = [
   'https://ipfs.filebase.io/ipfs/',
+  'https://gateway.pinata.cloud/ipfs/',
+];
+
+const MEDIA_GATEWAYS = [
+  'https://ipfs.filebase.io/ipfs/',
+  'https://gateway.pinata.cloud/ipfs/',
   'https://ipfs.io/ipfs/',
   'https://dweb.link/ipfs/',
-  'https://w3s.link/ipfs/',
 ];
 
 const CID_V0 = /^(Qm[1-9A-HJ-NP-Za-km-z]{44})(.*)$/;
@@ -22,14 +26,28 @@ function unique(values: string[]): string[] {
   return [...new Set(values.filter(Boolean))];
 }
 
-function gatewayList(): string[] {
-  const configured = (process.env.NEXT_PUBLIC_IPFS_GATEWAY || '').trim();
-  const normalizedConfigured = configured
-    ? configured.endsWith('/')
-      ? configured
-      : `${configured}/`
-    : '';
-  return unique([normalizedConfigured, ...DEFAULT_GATEWAYS]);
+function normalizeGateway(gateway: string): string {
+  const trimmed = gateway.trim();
+  if (!trimmed) return '';
+  return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+}
+
+function isBrowserFetchGateway(gateway: string): boolean {
+  return !/ipfs\.io|dweb\.link|w3s\.link|nftstorage\.link|cloudflare-ipfs\.com/i.test(
+    gateway
+  );
+}
+
+function gatewayList(kind: 'fetch' | 'media' = 'media'): string[] {
+  const configured = normalizeGateway(process.env.NEXT_PUBLIC_IPFS_GATEWAY || '');
+  const defaults = kind === 'fetch' ? FETCH_GATEWAYS : MEDIA_GATEWAYS;
+  if (kind === 'fetch') {
+    return unique([
+      ...defaults,
+      configured && isBrowserFetchGateway(configured) ? configured : '',
+    ]);
+  }
+  return unique([configured, ...defaults]);
 }
 
 function stripIpfsPrefix(value: string): string {
@@ -85,7 +103,7 @@ function rewriteKnownGateway(url: string): string[] {
     if (!split) return [url];
     return unique([
       url,
-      ...gatewayList().map((gateway) => joinGateway(gateway, split.cid, split.path)),
+      ...gatewayList('media').map((gateway) => joinGateway(gateway, split.cid, split.path)),
     ]);
   } catch {
     return [url];
@@ -109,7 +127,32 @@ export function resolveMediaCandidates(uri: string | undefined | null): string[]
     return [value];
   }
 
-  return gatewayList().map((gateway) => joinGateway(gateway, split.cid, split.path));
+  return gatewayList('media').map((gateway) => joinGateway(gateway, split.cid, split.path));
+}
+
+export function resolveMetadataCandidates(uri: string | undefined | null): string[] {
+  const value = (uri ?? '').trim();
+  if (!value) return [];
+
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      const ipfsMatch = parsed.pathname.match(/\/ipfs\/(.+)$/i);
+      if (!ipfsMatch) return [value];
+      const split = splitIpfsPath(ipfsMatch[1]);
+      if (!split) return [value];
+      return unique([
+        value,
+        ...gatewayList('fetch').map((gateway) => joinGateway(gateway, split.cid, split.path)),
+      ]);
+    } catch {
+      return [value];
+    }
+  }
+
+  const split = splitIpfsPath(value);
+  if (!split) return [value];
+  return gatewayList('fetch').map((gateway) => joinGateway(gateway, split.cid, split.path));
 }
 
 async function fetchFirstOk(urls: string[], accept: string): Promise<Response | null> {
@@ -136,7 +179,7 @@ async function fetchFirstOk(urls: string[], accept: string): Promise<Response | 
 export async function fetchNftMetadata(
   tokenUri: string | undefined | null
 ): Promise<NftMetadata | null> {
-  const candidates = resolveMediaCandidates(tokenUri);
+  const candidates = resolveMetadataCandidates(tokenUri);
   if (candidates.length === 0) return null;
 
   const response = await fetchFirstOk(candidates, 'application/json');

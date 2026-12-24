@@ -23,6 +23,8 @@ export default function MonsterMedia({
   const [loading, setLoading] = useState(Boolean(tokenUri) || loadingUri);
   const [mediaIndex, setMediaIndex] = useState(0);
   const [posterIndex, setPosterIndex] = useState(0);
+  const [imageReady, setImageReady] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const [usePosterFallback, setUsePosterFallback] = useState(false);
 
   useEffect(() => {
@@ -30,6 +32,8 @@ export default function MonsterMedia({
     setMetadata(null);
     setMediaIndex(0);
     setPosterIndex(0);
+    setImageReady(false);
+    setVideoReady(false);
     setUsePosterFallback(false);
 
     if (loadingUri) {
@@ -67,12 +71,13 @@ export default function MonsterMedia({
 
   const animationSrc = animationCandidates[mediaIndex];
   const imageSrc = imageCandidates[posterIndex] ?? imageCandidates[0];
-  const showVideo =
+  const canPlayVideo =
     Boolean(animationSrc) &&
     isVideoUri(metadata?.animation_url) &&
     !usePosterFallback;
 
   const handleVideoError = () => {
+    setVideoReady(false);
     if (mediaIndex + 1 < animationCandidates.length) {
       setMediaIndex((index) => index + 1);
       return;
@@ -81,16 +86,31 @@ export default function MonsterMedia({
   };
 
   const handleImageError = () => {
+    setImageReady(false);
     if (posterIndex + 1 < imageCandidates.length) {
       setPosterIndex((index) => index + 1);
     }
   };
 
+  const showPlaceholder = loading || loadingUri || (!imageReady && !videoReady);
+
   return (
     <div className="face-state-media">
-      {loading || loadingUri ? (
-        <div className="face-state-media-placeholder">Summoning artwork…</div>
-      ) : showVideo ? (
+      {imageSrc && (
+        // NFT media comes from IPFS gateways, so a plain img avoids Next.js domain allowlists.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={imageSrc}
+          className="face-state-media-asset"
+          src={imageSrc}
+          alt={metadata?.name || `Fright Club #${tokenId}`}
+          onLoad={() => setImageReady(true)}
+          onError={handleImageError}
+          style={{ opacity: videoReady ? 0 : 1 }}
+        />
+      )}
+
+      {canPlayVideo && (
         <video
           key={animationSrc}
           className="face-state-media-asset"
@@ -100,23 +120,23 @@ export default function MonsterMedia({
           loop
           muted
           playsInline
+          onCanPlay={() => setVideoReady(true)}
           onError={handleVideoError}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            opacity: videoReady ? 1 : 0,
+          }}
         />
-      ) : imageSrc ? (
-        // NFT media comes from IPFS gateways, so a plain img avoids Next.js domain allowlists.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={imageSrc}
-          className="face-state-media-asset"
-          src={imageSrc}
-          alt={metadata?.name || `Fright Club #${tokenId}`}
-          onError={handleImageError}
-        />
-      ) : (
-        <div className="face-state-media-placeholder">
-          {tokenUri
-            ? 'Artwork is taking a shortcut through the fog.'
-            : 'This Face State has no metadata URI yet.'}
+      )}
+
+      {showPlaceholder && (
+        <div className="face-state-media-placeholder face-state-media-overlay">
+          {loading || loadingUri || imageSrc || canPlayVideo
+            ? 'Summoning artwork…'
+            : tokenUri
+              ? 'Artwork is taking a shortcut through the fog.'
+              : 'This Face State has no metadata URI yet.'}
         </div>
       )}
     </div>
