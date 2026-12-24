@@ -104,6 +104,7 @@ export default function FaceStateSwitcher() {
       setLookupError(
         `Enter a token ID from ${FRIGHT_CLUB_MIN_TOKEN_ID} to ${FRIGHT_CLUB_MAX_TOKEN_ID}.`
       );
+      setLookupTokenId(null);
       return;
     }
     setLookupError(null);

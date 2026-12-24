@@ -113,18 +113,24 @@ export function resolveMediaCandidates(uri: string | undefined | null): string[]
 }
 
 async function fetchFirstOk(urls: string[], accept: string): Promise<Response | null> {
-  for (const url of urls) {
-    try {
-      const response = await fetch(url, {
-        headers: { Accept: accept },
-        signal: AbortSignal.timeout(12000),
-      });
-      if (response.ok) return response;
-    } catch {
-      // Try the next gateway or candidate URL.
+  if (urls.length === 0) return null;
+
+  const attempts = urls.map(async (url) => {
+    const response = await fetch(url, {
+      headers: { Accept: accept },
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) {
+      throw new Error(`Gateway ${url} returned ${response.status}`);
     }
+    return response;
+  });
+
+  try {
+    return await Promise.any(attempts);
+  } catch {
+    return null;
   }
-  return null;
 }
 
 export async function fetchNftMetadata(
