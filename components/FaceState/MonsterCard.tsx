@@ -37,6 +37,7 @@ import {
 interface MonsterCardProps {
   tokenId: number;
   uriStatuses: FaceStateUriStatus[];
+  urisReady: boolean;
   canMutate: boolean;
   onUpdated?: () => void;
 }
@@ -44,6 +45,7 @@ interface MonsterCardProps {
 export default function MonsterCard({
   tokenId,
   uriStatuses,
+  urisReady,
   canMutate,
   onUpdated,
 }: MonsterCardProps) {
@@ -68,7 +70,11 @@ export default function MonsterCard({
     chainId: mainnet.id,
   });
 
-  const { data: tokenUriRaw, refetch: refetchTokenUri } = useReadContract({
+  const {
+    data: tokenUriRaw,
+    refetch: refetchTokenUri,
+    isPending: tokenUriPending,
+  } = useReadContract({
     address: FRIGHT_CLUB_ADDRESS,
     abi: FRIGHT_CLUB_ABI,
     functionName: 'tokenURI',
@@ -132,6 +138,7 @@ export default function MonsterCard({
     if (!ownsToken) return 'Only the wallet that owns this monster can switch its Face State.';
     if (wrongNetwork) return 'Switch to Ethereum mainnet to send the transaction.';
     if (!dirty) return 'Pick a different Face State to switch.';
+    if (!urisReady) return 'Checking which Face States are configured on-chain.';
     if (!selectedConfigured) {
       return `${faceStateLabel(selectedState)} is not configured on-chain yet.`;
     }
@@ -143,6 +150,7 @@ export default function MonsterCard({
     dirty,
     selectedConfigured,
     selectedState,
+    urisReady,
   ]);
 
   const handlePick = (state: FaceStateId) => {
@@ -181,7 +189,11 @@ export default function MonsterCard({
 
   return (
     <article className="face-state-card">
-      <MonsterMedia tokenId={tokenId} tokenUri={tokenUri} />
+      <MonsterMedia
+        tokenId={tokenId}
+        tokenUri={tokenUri}
+        loadingUri={tokenUriPending}
+      />
 
       <div className="face-state-card-body">
         <div className="face-state-card-heading">
@@ -218,7 +230,7 @@ export default function MonsterCard({
           </a>
         </Typography>
 
-        {currentStatus && !currentStatus.configured && (
+        {urisReady && !facePending && currentStatus && !currentStatus.configured && (
           <Alert severity="warning" className="face-state-inline-alert">
             This monster is currently set to {currentStatus.label}, but that
             state has no base URI on-chain yet, so metadata may be empty.
@@ -248,20 +260,22 @@ export default function MonsterCard({
                   >
                     <span>{state.label}</span>
                     <small>
-                      {state.id === currentState
-                        ? 'Current'
-                        : configured
-                          ? status?.distinct
-                            ? 'Ready'
-                            : 'Shared art'
-                          : 'Coming soon'}
+                      {!urisReady
+                        ? 'Checking…'
+                        : state.id === currentState
+                          ? 'Current'
+                          : configured
+                            ? status?.distinct
+                              ? 'Ready'
+                              : 'Shared art'
+                            : 'Coming soon'}
                     </small>
                   </button>
                 );
               })}
             </div>
 
-            {selectedStatus && !selectedStatus.configured && (
+            {urisReady && selectedStatus && !selectedStatus.configured && (
               <Alert severity="info" className="face-state-inline-alert">
                 {selectedStatus.label} is coming soon. Switching into an empty
                 on-chain base URI would make this token&apos;s metadata blank, so
@@ -269,7 +283,7 @@ export default function MonsterCard({
               </Alert>
             )}
 
-            {selectedStatus?.configured && selectedStatus.sharedWith.length > 0 && (
+            {urisReady && selectedStatus?.configured && selectedStatus.sharedWith.length > 0 && (
               <Alert severity="info" className="face-state-inline-alert">
                 {selectedStatus.label} currently shares artwork with{' '}
                 {selectedStatus.sharedWith.join(' and ')}. The Face State still

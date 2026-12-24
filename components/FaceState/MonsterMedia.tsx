@@ -11,11 +11,16 @@ import {
 interface MonsterMediaProps {
   tokenId: number;
   tokenUri?: string | null;
+  loadingUri?: boolean;
 }
 
-export default function MonsterMedia({ tokenId, tokenUri }: MonsterMediaProps) {
+export default function MonsterMedia({
+  tokenId,
+  tokenUri,
+  loadingUri = false,
+}: MonsterMediaProps) {
   const [metadata, setMetadata] = useState<NftMetadata | null>(null);
-  const [loading, setLoading] = useState(Boolean(tokenUri));
+  const [loading, setLoading] = useState(Boolean(tokenUri) || loadingUri);
   const [mediaIndex, setMediaIndex] = useState(0);
   const [posterIndex, setPosterIndex] = useState(0);
   const [usePosterFallback, setUsePosterFallback] = useState(false);
@@ -26,6 +31,11 @@ export default function MonsterMedia({ tokenId, tokenUri }: MonsterMediaProps) {
     setMediaIndex(0);
     setPosterIndex(0);
     setUsePosterFallback(false);
+
+    if (loadingUri) {
+      setLoading(true);
+      return;
+    }
 
     if (!tokenUri) {
       setLoading(false);
@@ -44,7 +54,7 @@ export default function MonsterMedia({ tokenId, tokenUri }: MonsterMediaProps) {
     return () => {
       cancelled = true;
     };
-  }, [tokenUri]);
+  }, [tokenUri, loadingUri]);
 
   const animationCandidates = useMemo(
     () => resolveMediaCandidates(metadata?.animation_url),
@@ -78,7 +88,7 @@ export default function MonsterMedia({ tokenId, tokenUri }: MonsterMediaProps) {
 
   return (
     <div className="face-state-media">
-      {loading ? (
+      {loading || loadingUri ? (
         <div className="face-state-media-placeholder">Summoning artwork…</div>
       ) : showVideo ? (
         <video

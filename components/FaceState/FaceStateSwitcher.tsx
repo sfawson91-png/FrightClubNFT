@@ -60,7 +60,9 @@ export default function FaceStateSwitcher() {
     chainId: mainnet.id,
   });
 
-  const uriReadsPending = jokingUri.isPending || scaryUri.isPending || straightUri.isPending;
+  const uriReadsPending =
+    jokingUri.isPending || scaryUri.isPending || straightUri.isPending;
+  const uriReadsReady = !uriReadsPending;
   const uriReadsError = jokingUri.isError || scaryUri.isError || straightUri.isError;
 
   const uriStatuses = useMemo(
@@ -135,7 +137,11 @@ export default function FaceStateSwitcher() {
             <div
               key={status.id}
               className={`face-state-status-card${
-                status.configured ? ' is-ready' : ' is-soon'
+                uriReadsReady
+                  ? status.configured
+                    ? ' is-ready'
+                    : ' is-soon'
+                  : ''
               }`}
             >
               <Typography variant="h6">{status.label}</Typography>
@@ -233,6 +239,7 @@ export default function FaceStateSwitcher() {
                 key={tokenId}
                 tokenId={tokenId}
                 uriStatuses={uriStatuses}
+                urisReady={uriReadsReady}
                 canMutate
                 onUpdated={() => {
                   void refetchOwnedTokens();
@@ -277,6 +284,7 @@ export default function FaceStateSwitcher() {
             <MonsterCard
               tokenId={lookupTokenId}
               uriStatuses={uriStatuses}
+              urisReady={uriReadsReady}
               canMutate={Boolean(isConnected)}
               onUpdated={() => {
                 void refetchOwnedTokens();
