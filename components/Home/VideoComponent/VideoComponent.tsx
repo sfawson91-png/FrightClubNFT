@@ -110,6 +110,7 @@ const VideoComponent: React.FC<VideoComponentProps> = ({ signatureCompleted, onC
         { videoSrc: '/VIDEO_1.mp4', buttonLabel: 'Home', href: '/' },
         { videoSrc: '/VIDEO_2.mp4', buttonLabel: 'Mint', href: '/MintingPage' },
         { videoSrc: '/VIDEO_3.mp4', buttonLabel: 'User Portal', disable: false, href: '/UserPortal' },
+        { videoSrc: '/VIDEO_4.mp4', buttonLabel: 'Face State', href: '/face-state' },
         { videoSrc: '/VIDEO_5.mp4', buttonLabel: 'FAQ', href: '/FAQ' }
     ];
 

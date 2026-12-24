@@ -20,6 +20,9 @@ export default function MenuContent({ onClose }: { onClose?: () => void }) {
           <Link href="/UserPortal" onClick={handleClick(onClose)}>User Portal</Link>
         </li>
         <li>
+          <Link href="/face-state" onClick={handleClick(onClose)}>Face State</Link>
+        </li>
+        <li>
           <Link href="/WalletConfirmation" onClick={handleClick(onClose)}>Wallet Confirmation</Link>
         </li>
       </ul>
