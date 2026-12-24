@@ -1,6 +1,7 @@
 import { Suspense, useEffect, type ReactNode } from 'react';
 import Head from 'next/head';
 import LoadingSkeleton from '../util/LoadingSkeleton';
+import TeslaCoilLightning from './TeslaCoilLightning';
 
 interface MintPageLayoutProps {
   children: ReactNode;
@@ -29,6 +30,7 @@ export default function MintPageLayout({ children }: MintPageLayoutProps) {
         <link href="/favicon.ico" rel="icon" />
       </Head>
       <div className="background-image-y" aria-hidden="true" />
+      <TeslaCoilLightning />
       <div className="mint-page-content">
         <Suspense fallback={<LoadingSkeleton height={400} />}>{children}</Suspense>
       </div>

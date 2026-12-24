@@ -90,6 +90,41 @@ body.mint-route #__next,
   background-repeat: no-repeat;
 }
 
+.mint-page .background-image-y {
+  visibility: hidden;
+}
+
+.lab-scene-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tesla-coil-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tesla-coil-darkness {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.tesla-coil-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .container.mint-page,
 .mint-page {
   min-height: 100vh;
@@ -99,7 +134,7 @@ body.mint-route #__next,
 
 .mint-page-content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -335,6 +370,12 @@ a {
 
   .menu {
     top: calc(10px + 50% + 50px + 200px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tesla-coil-canvas {
+    display: none;
   }
 }
 
