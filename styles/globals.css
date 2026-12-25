@@ -85,7 +85,7 @@ body.mint-route #__next,
     url('/frankenstein-lab-bg.webp') type('image/webp'),
     url('/frankenstein-lab-bg.jpg') type('image/jpeg')
   );
-  background-position: center center;
+  background-position: center bottom;
   background-size: cover;
   background-repeat: no-repeat;
 }
@@ -115,6 +115,20 @@ body.mint-route #__next,
   background: #000;
   opacity: 0.75;
   pointer-events: none;
+}
+
+.tesla-coil-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    ellipse at 50% 32%,
+    rgba(168, 255, 92, 0.34) 0%,
+    rgba(72, 190, 64, 0.12) 46%,
+    rgba(20, 80, 30, 0) 74%
+  );
 }
 
 .tesla-coil-canvas {
@@ -374,7 +388,8 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tesla-coil-canvas {
+  .tesla-coil-canvas,
+  .tesla-coil-flash {
     display: none;
   }
 }
@@ -426,7 +441,7 @@ a {
   .background-image-y {
     background-size: cover;
     background-repeat: no-repeat;
-    background-position: center center;
+    background-position: center bottom;
   }
 
   .mint-page-content {

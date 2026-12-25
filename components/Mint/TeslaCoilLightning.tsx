@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 /**
  * Tunable look-and-feel for the Mint page Tesla coil effect.
- * Coil anchors are pixel coordinates on the 2048×2048 lab wallpaper.
+ * Coil anchors are pixel coordinates on the 1456×816 lab wallpaper.
  */
 export const TESLA_COIL_FX = {
   idleDarknessOpacity: 0.75, // matches homepage `.overlay.overlay-home`
@@ -18,38 +18,55 @@ export const TESLA_COIL_FX = {
   },
   fadePower: 1.65,
   boltRegenMs: 48,
-  boltDisplacePx: 92,
+  boltDisplacePx: 72,
   boltMinDisplacePx: 4.5,
-  branchCount: { min: 4, max: 7 },
-  boltCoreColor: 'rgba(244, 252, 255, 1)',
-  boltGlowColor: 'rgba(92, 226, 255, 0.95)',
-  boltHaloColor: 'rgba(36, 156, 255, 0.5)',
+  branchCount: { min: 1, max: 3 },
+  boltCoreColor: 'rgba(236, 255, 214, 1)',
+  boltGlowColor: 'rgba(168, 255, 72, 0.95)',
+  boltHaloColor: 'rgba(86, 220, 58, 0.55)',
   boltCoreWidth: 1.7,
   boltGlowWidth: 4.4,
   boltHaloWidth: 11,
-  bloomRadiusPx: 132,
-  edgeBloomRadiusPx: 210,
-  bloomInnerColor: 'rgba(230, 250, 255, 0.95)',
-  bloomMidColor: 'rgba(80, 214, 255, 0.55)',
-  bloomOuterColor: 'rgba(24, 120, 255, 0)',
+  bloomRadiusPx: 118,
+  edgeBloomRadiusPx: 190,
+  bloomInnerColor: 'rgba(232, 255, 196, 0.95)',
+  bloomMidColor: 'rgba(132, 255, 64, 0.55)',
+  bloomOuterColor: 'rgba(36, 170, 42, 0)',
   glowIntensity: 1,
+  flashTintOpacity: 0.85,
   coils: {
-    imageSize: 2048,
-    // Electrode tips on the 2048×2048 wallpaper.
-    left: { x: 248, y: 64 },
-    right: { x: 1736, y: 706 },
-    // Full coil-head bounds, so framing keeps both tori on screen.
-    frameLeft: 28,
-    frameRight: 1938,
-    frameTop: 28,
-    frameBottom: 860,
+    imageWidth: 1456,
+    imageHeight: 816,
+    // Electrode tips on the 1456×816 wallpaper.
+    frontLeft: { x: 628, y: 228 },
+    backLeft: { x: 776, y: 290 },
+    backRight: { x: 1138, y: 280 },
+    frontRight: { x: 1240, y: 142 },
+    // Where the painted lightning leaves the top of the artwork.
+    skyFrontLeft: { x: 322, y: 6 },
+    skyBackLeft: { x: 736, y: 6 },
+    skyBackRight: { x: 1117, y: 6 },
+    skyFrontRight: { x: 1266, y: 6 },
   },
   coilViewportMarginPx: 18,
-  minFitViewportFill: 0.68,
   edgeStripPx: 28,
   edgeFadePx: 64,
   maxDevicePixelRatio: 2,
 } as const;
+
+const COIL_TIPS = [
+  TESLA_COIL_FX.coils.frontLeft,
+  TESLA_COIL_FX.coils.backLeft,
+  TESLA_COIL_FX.coils.backRight,
+  TESLA_COIL_FX.coils.frontRight,
+] as const;
+
+const SKY_EXITS = [
+  TESLA_COIL_FX.coils.skyFrontLeft,
+  TESLA_COIL_FX.coils.skyBackLeft,
+  TESLA_COIL_FX.coils.skyBackRight,
+  TESLA_COIL_FX.coils.skyFrontRight,
+] as const;
 
 type Point = { x: number; y: number };
 
@@ -105,20 +122,26 @@ function panAxis(
 }
 
 export function computeLabFrame(viewportW: number, viewportH: number): LabFrame {
-  const { imageSize, left, right, frameLeft, frameRight, frameTop, frameBottom } = TESLA_COIL_FX.coils;
+  const { imageWidth, imageHeight } = TESLA_COIL_FX.coils;
   const margin = TESLA_COIL_FX.coilViewportMarginPx;
-  const coverScale = Math.max(viewportW / imageSize, viewportH / imageSize);
-  const coverW = imageSize * coverScale;
-  const coverH = imageSize * coverScale;
-  const framedXs = [frameLeft, frameRight];
-  const framedYs = [frameTop, frameBottom, left.y, right.y];
+  const coverScale = Math.max(viewportW / imageWidth, viewportH / imageHeight);
+  const coverW = imageWidth * coverScale;
+  const coverH = imageHeight * coverScale;
+  const tipXs = COIL_TIPS.map((tip) => tip.x);
+  const minOffsetX = Math.min(0, viewportW - coverW);
+  const maxOffsetX = 0;
 
-  const panX = panAxis(viewportW, coverW, coverScale, [left.x, right.x], margin);
-  const panY = panAxis(viewportH, coverH, coverScale, [left.y, right.y], margin);
-  const tipPanX = panAxis(viewportW, coverW, coverScale, framedXs, margin);
-  const tipPanY = panAxis(viewportH, coverH, coverScale, framedYs, margin);
+  // Pin the crop to the bottom so the operating bed stays in frame on desktop.
+  const offsetY = Math.min(0, viewportH - coverH);
 
-  const coverFrame = (offsetX: number, offsetY: number): LabFrame => ({
+  const tipPan = panAxis(viewportW, coverW, coverScale, tipXs, margin);
+  let offsetX = tipPan.offset;
+  if (!tipPan.ok) {
+    const coilMidX = ((Math.min(...tipXs) + Math.max(...tipXs)) / 2) * coverScale;
+    offsetX = clamp(viewportW / 2 - coilMidX, minOffsetX, maxOffsetX);
+  }
+
+  return {
     scale: coverScale,
     offsetX,
     offsetY,
@@ -126,65 +149,6 @@ export function computeLabFrame(viewportW: number, viewportH: number): LabFrame 
     displayH: coverH,
     letterboxed: false,
     cssSize: 'cover',
-    cssPosition: `${offsetX}px ${offsetY}px`,
-  });
-
-  if (tipPanX.ok && tipPanY.ok) {
-    return coverFrame(tipPanX.offset, tipPanY.offset);
-  }
-
-  if (panX.ok && panY.ok) {
-    return coverFrame(panX.offset, panY.offset);
-  }
-
-  const fitScale = Math.min(
-    (viewportW - margin * 2) / (frameRight - frameLeft),
-    (viewportH - margin * 2) / (frameBottom - frameTop)
-  );
-  const displayW = imageSize * fitScale;
-  const displayH = imageSize * fitScale;
-
-  // Tall phones cannot fit both coils without shrinking the lab into a short band.
-  // Keep the full-bleed cover crop there and let blooms follow the mapped coil tips.
-  if (
-    displayH < viewportH * TESLA_COIL_FX.minFitViewportFill ||
-    displayW < viewportW * TESLA_COIL_FX.minFitViewportFill
-  ) {
-    const coilMidX = ((left.x + right.x) / 2) * coverScale;
-    const coilMidY = ((left.y + right.y) / 2) * coverScale;
-    const minOffsetX = Math.min(0, viewportW - coverW);
-    const minOffsetY = Math.min(0, viewportH - coverH);
-    return coverFrame(
-      clamp(viewportW / 2 - coilMidX, minOffsetX, 0),
-      clamp(viewportH / 2 - coilMidY, minOffsetY, 0)
-    );
-  }
-
-  const coilMidX = ((frameLeft + frameRight) / 2) * fitScale;
-  const coilMidY = ((frameTop + frameBottom) / 2) * fitScale;
-  let offsetX = viewportW / 2 - coilMidX;
-  let offsetY = viewportH / 2 - coilMidY;
-
-  if (displayW >= viewportW) {
-    offsetX = clamp(offsetX, viewportW - displayW, 0);
-  } else {
-    offsetX = (viewportW - displayW) / 2;
-  }
-
-  if (displayH >= viewportH) {
-    offsetY = clamp(offsetY, viewportH - displayH, 0);
-  } else {
-    offsetY = (viewportH - displayH) / 2;
-  }
-
-  return {
-    scale: fitScale,
-    offsetX,
-    offsetY,
-    displayW,
-    displayH,
-    letterboxed: displayW < viewportW - 1 || displayH < viewportH - 1,
-    cssSize: `${displayW}px ${displayH}px`,
     cssPosition: `${offsetX}px ${offsetY}px`,
   };
 }
@@ -450,12 +414,14 @@ export default function TeslaCoilLightning() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sceneRef = useRef<HTMLCanvasElement | null>(null);
   const darknessRef = useRef<HTMLDivElement | null>(null);
+  const flashRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const scene = sceneRef.current;
     const darkness = darknessRef.current;
-    if (!canvas || !scene || !darkness) return;
+    const flash = flashRef.current;
+    if (!canvas || !scene || !darkness || !flash) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -468,13 +434,17 @@ export default function TeslaCoilLightning() {
     let sparkStartedAt = 0;
     let nextSparkAt = 0;
     let lastBoltAt = 0;
-    let spine: Point[] = [];
+    let spines: Point[][] = [];
     let branches: Point[][] = [];
     const labImage = new Image();
     labImage.decoding = 'async';
 
     const setDarkness = (opacity: number) => {
       darkness.style.opacity = String(opacity);
+    };
+
+    const setFlash = (intensity: number) => {
+      flash.style.opacity = String(intensity * TESLA_COIL_FX.flashTintOpacity);
     };
 
     const resizeCanvas = () => {
@@ -491,16 +461,45 @@ export default function TeslaCoilLightning() {
     };
 
     const rebuildBolts = () => {
-      const left = mapImagePoint(frame, TESLA_COIL_FX.coils.left);
-      const right = mapImagePoint(frame, TESLA_COIL_FX.coils.right);
-      const span = Math.hypot(right.x - left.x, right.y - left.y);
-      spine = midpointDisplace(
-        left,
-        right,
-        Math.max(TESLA_COIL_FX.boltDisplacePx, span * 0.08),
-        TESLA_COIL_FX.boltMinDisplacePx
-      );
-      branches = buildBranches(spine, span);
+      const tips = COIL_TIPS.map((tip) => mapImagePoint(frame, tip));
+      const skies = SKY_EXITS.map((sky) => mapImagePoint(frame, sky));
+      const nextSpines: Point[][] = [];
+
+      tips.forEach((tip, index) => {
+        const sky = skies[index];
+        const span = Math.hypot(sky.x - tip.x, sky.y - tip.y);
+        nextSpines.push(
+          midpointDisplace(
+            tip,
+            sky,
+            Math.max(TESLA_COIL_FX.boltDisplacePx * 0.72, span * 0.1),
+            TESLA_COIL_FX.boltMinDisplacePx
+          )
+        );
+      });
+
+      for (let i = 0; i < tips.length - 1; i += 1) {
+        const start = tips[i];
+        const end = tips[i + 1];
+        const span = Math.hypot(end.x - start.x, end.y - start.y);
+        nextSpines.push(
+          midpointDisplace(
+            start,
+            end,
+            Math.max(TESLA_COIL_FX.boltDisplacePx, span * 0.12),
+            TESLA_COIL_FX.boltMinDisplacePx
+          )
+        );
+      }
+
+      spines = nextSpines;
+      branches = nextSpines.flatMap((spine) => {
+        const span = Math.hypot(
+          spine[spine.length - 1].x - spine[0].x,
+          spine[spine.length - 1].y - spine[0].y
+        );
+        return buildBranches(spine, span);
+      });
     };
 
     const clearCanvas = () => {
@@ -511,8 +510,7 @@ export default function TeslaCoilLightning() {
       clearCanvas();
       if (intensity <= 0.01) return;
 
-      const left = mapImagePoint(frame, TESLA_COIL_FX.coils.left);
-      const right = mapImagePoint(frame, TESLA_COIL_FX.coils.right);
+      const tips = COIL_TIPS.map((tip) => mapImagePoint(frame, tip));
       const glow = intensity * TESLA_COIL_FX.glowIntensity;
       const bloomRadius = TESLA_COIL_FX.bloomRadiusPx * (0.72 + intensity * 0.4);
       const edgeBloom = (point: Point) =>
@@ -520,17 +518,15 @@ export default function TeslaCoilLightning() {
         point.y < 56 ||
         point.x > window.innerWidth - 56 ||
         point.y > window.innerHeight - 56;
-      const leftRadius = edgeBloom(left)
-        ? Math.max(bloomRadius, TESLA_COIL_FX.edgeBloomRadiusPx * (0.72 + intensity * 0.4))
-        : bloomRadius;
-      const rightRadius = edgeBloom(right)
-        ? Math.max(bloomRadius, TESLA_COIL_FX.edgeBloomRadiusPx * (0.72 + intensity * 0.4))
-        : bloomRadius;
 
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      drawBloom(ctx, left, leftRadius, glow);
-      drawBloom(ctx, right, rightRadius, glow);
+      tips.forEach((tip) => {
+        const radius = edgeBloom(tip)
+          ? Math.max(bloomRadius, TESLA_COIL_FX.edgeBloomRadiusPx * (0.72 + intensity * 0.4))
+          : bloomRadius;
+        drawBloom(ctx, tip, radius, glow);
+      });
 
       const paint = (points: Point[], scale = 1) => {
         strokeBolt(ctx, points, TESLA_COIL_FX.boltHaloWidth * scale, TESLA_COIL_FX.boltHaloColor, glow * 0.7);
@@ -538,7 +534,7 @@ export default function TeslaCoilLightning() {
         strokeBolt(ctx, points, TESLA_COIL_FX.boltCoreWidth * scale, TESLA_COIL_FX.boltCoreColor, Math.min(1, glow + 0.1));
       };
 
-      paint(spine);
+      spines.forEach((spine) => paint(spine));
       branches.forEach((branch) => paint(branch, 0.62));
       ctx.restore();
       ctx.globalAlpha = 1;
@@ -554,6 +550,7 @@ export default function TeslaCoilLightning() {
 
       if (reducedMotion) {
         setDarkness(TESLA_COIL_FX.idleDarknessOpacity);
+        setFlash(0);
         clearCanvas();
         rafId = window.requestAnimationFrame(tick);
         return;
@@ -576,16 +573,19 @@ export default function TeslaCoilLightning() {
           TESLA_COIL_FX.idleDarknessOpacity -
           intensity * (TESLA_COIL_FX.idleDarknessOpacity - TESLA_COIL_FX.litDarknessOpacity);
         setDarkness(darknessOpacity);
+        setFlash(intensity);
         drawSpark(intensity);
 
         if (elapsed >= TESLA_COIL_FX.flashDurationMs) {
           sparkStartedAt = 0;
           setDarkness(TESLA_COIL_FX.idleDarknessOpacity);
+          setFlash(0);
           clearCanvas();
           scheduleNextSpark(now, false);
         }
       } else {
         setDarkness(TESLA_COIL_FX.idleDarknessOpacity);
+        setFlash(0);
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -595,6 +595,7 @@ export default function TeslaCoilLightning() {
       reducedMotion = motionQuery.matches;
       sparkStartedAt = 0;
       setDarkness(TESLA_COIL_FX.idleDarknessOpacity);
+      setFlash(0);
       clearCanvas();
       if (!reducedMotion) {
         scheduleNextSpark(performance.now(), true);
@@ -605,6 +606,7 @@ export default function TeslaCoilLightning() {
       if (document.hidden) {
         sparkStartedAt = 0;
         setDarkness(TESLA_COIL_FX.idleDarknessOpacity);
+        setFlash(0);
         clearCanvas();
       } else if (!reducedMotion) {
         scheduleNextSpark(performance.now(), true);
@@ -624,6 +626,7 @@ export default function TeslaCoilLightning() {
 
     resizeCanvas();
     setDarkness(TESLA_COIL_FX.idleDarknessOpacity);
+    setFlash(0);
     scheduleNextSpark(performance.now(), true);
 
     window.addEventListener('resize', resizeCanvas);
@@ -652,6 +655,7 @@ export default function TeslaCoilLightning() {
         className="tesla-coil-darkness"
         style={{ opacity: TESLA_COIL_FX.idleDarknessOpacity }}
       />
+      <div ref={flashRef} className="tesla-coil-flash" />
       <canvas ref={canvasRef} className="tesla-coil-canvas" />
     </div>
   );
