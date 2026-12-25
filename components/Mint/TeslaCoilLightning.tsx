@@ -7,8 +7,8 @@ import { useEffect, useRef } from 'react';
 export const TESLA_COIL_FX = {
   idleDarknessOpacity: 0.75, // matches homepage `.overlay.overlay-home`
   litDarknessOpacity: 0.1,
-  sparkIntervalMs: { min: 2400, max: 6800 },
-  firstSparkDelayMs: { min: 900, max: 1800 },
+  sparkIntervalMs: { min: 1200, max: 3400 },
+  firstSparkDelayMs: { min: 450, max: 900 },
   flashDurationMs: 1000,
   flicker: {
     firstPeakMs: 46,
